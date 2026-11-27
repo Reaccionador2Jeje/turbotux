@@ -1,6 +1,6 @@
 [Unit]
 Description=TurboTux boot smoke check (local, no data collection)
-After=multi-user.target
+After=lightdm.service
 
 [Service]
 Type=oneshot
