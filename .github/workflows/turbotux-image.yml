@@ -1,0 +1,94 @@
+name: TurboTux amd64 image and boot check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Static checks
+        run: |
+          bash check-profile.sh
+          python3 test-health.py
+
+      - name: Build ISO in disposable Debian 13 container
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/turbotux-out"
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP/turbotux-out:/out" \
+            debian:trixie bash -euxo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                live-build debootstrap xorriso ca-certificates
+              mkdir -p /work
+              cp -a /src/. /work/
+              cd /work
+              bash check-profile.sh
+              bash build-turbotux.sh amd64
+              mapfile -t images < <(find /work/build/amd64 -maxdepth 1 -type f -name "*.iso" -print)
+              test "${#images[@]}" -eq 1
+              cp "${images[0]}" /out/TurboTux-amd64.iso
+            '
+
+      - name: Install QEMU for smoke boot
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+
+      - name: Boot ISO and verify system check
+        shell: bash
+        run: |
+          set -euo pipefail
+          iso="$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso"
+          log="$RUNNER_TEMP/turbotux-qemu-serial.log"
+          qemu-system-x86_64 \
+            -machine accel=tcg \
+            -m 2048 -smp 2 \
+            -display none -serial "file:$log" -monitor none \
+            -no-reboot -boot order=d -cdrom "$iso" \
+            >"$RUNNER_TEMP/turbotux-qemu.log" 2>&1 &
+          qemu_pid=$!
+          cleanup() { kill "$qemu_pid" 2>/dev/null || true; wait "$qemu_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          for _ in $(seq 1 180); do
+            if grep -q 'TURBOTUX_BOOT_SMOKE_OK: files and LightDM active' "$log" 2>/dev/null; then
+              echo 'QEMU boot check passed: TurboTux reached LightDM and the system files were present.'
+              exit 0
+            fi
+            if grep -q 'TURBOTUX_BOOT_SMOKE_FAIL:' "$log" 2>/dev/null; then
+              cat "$log"
+              exit 1
+            fi
+            if ! kill -0 "$qemu_pid" 2>/dev/null; then
+              cat "$RUNNER_TEMP/turbotux-qemu.log" "$log" 2>/dev/null || true
+              echo 'QEMU exited before the boot smoke check.' >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/turbotux-qemu.log" "$log" 2>/dev/null || true
+          echo 'Timed out waiting for the TurboTux boot smoke check.' >&2
+          exit 1
+
+      - name: Create checksum
+        run: cd "$RUNNER_TEMP/turbotux-out" && sha256sum TurboTux-amd64.iso > SHA256SUMS
+
+      - name: Publish tested image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTux-amd64-boot-tested
+          path: |
+            ${{ runner.temp }}/turbotux-out/TurboTux-amd64.iso
+            ${{ runner.temp }}/turbotux-out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
