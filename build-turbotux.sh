@@ -30,7 +30,7 @@ if [[ ! -r /etc/os-release ]] || ! grep -qx 'VERSION_CODENAME=trixie' /etc/os-re
   exit 1
 fi
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-health turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg turbotux-openbox-rc.xml turbotux-openbox-themerc README.md; do
+for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-health turbotux-boot-smoke turbotux-boot-smoke.service turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg turbotux-openbox-rc.xml turbotux-openbox-themerc README.md; do
   [[ -f "$root/$file" && -r "$root/$file" ]] || { echo "Falta el archivo del sistema: $file" >&2; exit 1; }
 done
 out="$root/build/amd64"
@@ -45,13 +45,15 @@ lb config \
   --binary-images iso-hybrid \
   --archive-areas 'main contrib non-free non-free-firmware' \
   --debian-installer false \
-  --bootappend-live 'boot=live components locales=es_CL.UTF-8 keyboard-layouts=latam'
+  --bootappend-live 'boot=live components locales=es_CL.UTF-8 keyboard-layouts=latam console=tty0 console=ttyS0,115200n8'
 
 # El perfil del sistema se mantiene como archivos versionados, separado del builder.
 mkdir -p config/package-lists \
   config/includes.chroot/usr/share/backgrounds/turbotux \
   config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt \
   config/includes.chroot/etc/skel/.config/openbox \
+  config/includes.chroot/etc/systemd/system/multi-user.target.wants \
+  config/includes.chroot/etc/systemd/system \
   config/includes.chroot/usr/share/themes/TurboTux/openbox-3 \
   config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/applications \
@@ -64,6 +66,9 @@ install -m 0644 "$root/turbotux-openbox-rc.xml" config/includes.chroot/etc/skel/
 install -m 0644 "$root/turbotux-openbox-themerc" config/includes.chroot/usr/share/themes/TurboTux/openbox-3/themerc
 install -m 0755 "$root/turbotux-info" config/includes.chroot/usr/local/bin/turbotux-info
 install -m 0755 "$root/turbotux-health" config/includes.chroot/usr/local/bin/turbotux-health
+install -m 0755 "$root/turbotux-boot-smoke" config/includes.chroot/usr/local/bin/turbotux-boot-smoke
+install -m 0644 "$root/turbotux-boot-smoke.service" config/includes.chroot/etc/systemd/system/turbotux-boot-smoke.service
+ln -s /etc/systemd/system/turbotux-boot-smoke.service config/includes.chroot/etc/systemd/system/multi-user.target.wants/turbotux-boot-smoke.service
 install -m 0755 "$root/turbotux-welcome" config/includes.chroot/usr/local/bin/turbotux-welcome
 install -m 0644 "$root/turbotux-info.desktop" config/includes.chroot/usr/share/applications/turbotux-info.desktop
 install -m 0644 "$root/turbotux-welcome.desktop" config/includes.chroot/usr/share/applications/turbotux-welcome.desktop

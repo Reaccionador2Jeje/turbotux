@@ -1,0 +1,13 @@
+[Unit]
+Description=TurboTux boot smoke check (local, no data collection)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/turbotux-boot-smoke
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=75
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Verificación local de arranque para pruebas en VM; no recopila ni envía datos.
+set -eu
+for path in \
+  /usr/local/bin/turbotux-info \
+  /usr/local/bin/turbotux-health \
+  /usr/share/backgrounds/turbotux/pista.svg \
+  /usr/share/themes/TurboTux/openbox-3/themerc \
+  /etc/skel/.config/openbox/rc.xml; do
+  test -r "$path" || { echo "TURBOTUX_BOOT_SMOKE_FAIL: falta $path" > /dev/ttyS0; exit 1; }
+done
+command -v openbox >/dev/null 2>&1 || { echo 'TURBOTUX_BOOT_SMOKE_FAIL: falta openbox' > /dev/ttyS0; exit 1; }
+# systemd puede iniciar LightDM después de llegar a multi-user.target.
+if command -v systemctl >/dev/null 2>&1; then
+  attempt=0
+  while [ "$attempt" -lt 60 ]; do
+    if systemctl is-active --quiet lightdm; then
+      echo 'TURBOTUX_BOOT_SMOKE_OK: files and LightDM active' > /dev/ttyS0
+      exit 0
+    fi
+    attempt=$((attempt + 1))
+    sleep 1
+  done
+  echo 'TURBOTUX_BOOT_SMOKE_FAIL: LightDM did not become active' > /dev/ttyS0
+  exit 1
+fi
+echo 'TURBOTUX_BOOT_SMOKE_FAIL: systemctl unavailable' > /dev/ttyS0
+exit 1
