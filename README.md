@@ -4,7 +4,7 @@ Una distro de AtDev para dar otra vuelta a PCs antiguos, con una estética origi
 
 ## Primera vuelta: live experimental de 64 bits
 
-El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original, preferencias iniciales de PCManFM-Qt y el tema de ventanas Openbox “TurboTux”; falta probarlos dentro de una sesión arrancada. También incluye `turbotux-info` para consultar el kernel, procesador, arquitectura y memoria, y el menú local TurboTux Pit Stop. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
+El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original, preferencias iniciales de PCManFM-Qt y el tema de ventanas Openbox “TurboTux”; falta probarlos dentro de una sesión arrancada. También incluye `turbotux-info` para consultar el kernel, procesador, arquitectura y memoria, y el menú local TurboTux Pit Stop, que incluye una revisión de memoria, discos, espacio de la sesión y estado de red sin modificar el sistema. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
 
 **Estado:** la sintaxis del script se ha revisado, pero todavía no se ha compilado ni arrancado la ISO. El rendimiento y la compatibilidad con equipos antiguos no están verificados.
 
@@ -31,10 +31,10 @@ TurboTux de **64 bits seguirá basado en Debian**. Solo para la edición de 32 b
 - `turbotux-packages.list`: paquetes para el sistema Debian amd64.
 - `turbotux-wallpaper.svg`, `turbotux-logo.svg` y `turbotux-desktop.conf`: arte y preferencias iniciales de escritorio.
 - `turbotux-openbox-themerc` y `turbotux-openbox-rc.xml`: tema visual original y selección predeterminada para Openbox.
-- `turbotux-info`, `turbotux-welcome` y sus lanzadores: diagnóstico local y menú Pit Stop.
+- `turbotux-info`, `turbotux-health`, `turbotux-welcome` y sus lanzadores: diagnóstico local y menú Pit Stop. `turbotux-health` es de solo lectura, no guarda datos ni verifica conexión a Internet; en una sesión live, el espacio de `/` puede ser temporal.
 - `build-turbotux.sh`: integra esos archivos en una imagen live cuando se decida compilarla. No crea ni configura GitHub Actions.
 
-La comprobación estática se ejecuta con `bash check-profile.sh`; no instala nada ni genera una ISO. Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
+La comprobación estática se ejecuta con `bash check-profile.sh`; las pruebas locales del diagnóstico se ejecutan con `python3 test-health.py`. Ninguna instala nada ni genera una ISO. Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
 
 ## Siguientes pasos
 

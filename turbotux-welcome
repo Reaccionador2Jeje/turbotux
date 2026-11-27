@@ -12,6 +12,7 @@ while true; do
   2) Configurar el escritorio
   3) Abrir el gestor de archivos
   4) Leer acerca de TurboTux
+  5) Revisar discos, memoria y red
   0) Salir
 
 MENU
@@ -22,6 +23,7 @@ MENU
     2) if command -v lxqt-config >/dev/null 2>&1; then lxqt-config || true; else printf 'No se encontró lxqt-config.\n'; fi ;;
     3) if command -v pcmanfm-qt >/dev/null 2>&1; then pcmanfm-qt "$HOME" >/dev/null 2>&1 & else printf 'No se encontró PCManFM-Qt.\n'; fi ;;
     4) if command -v less >/dev/null 2>&1 && [[ -r /usr/share/doc/turbotux/README.md ]]; then less /usr/share/doc/turbotux/README.md; else printf 'Consulta el README del proyecto: https://github.com/Reaccionador2Jeje/turbotux\n'; printf '\nPresiona Enter para volver...'; IFS= read -r _ || true; fi ;;
+    5) if command -v turbotux-health >/dev/null 2>&1; then turbotux-health; else printf 'No se encontró la revisión rápida.\n'; fi; printf '\nPresiona Enter para volver...'; IFS= read -r _ || true ;;
     0|q|Q) exit 0 ;;
     *) printf 'Opción no válida.\n'; sleep 1 ;;
   esac

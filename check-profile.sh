@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-for file in build-turbotux.sh turbotux-info turbotux-welcome; do
+for file in build-turbotux.sh turbotux-info turbotux-health turbotux-welcome; do
   bash -n "$root/$file" || fail "sintaxis de $file"
 done
 for package in live-boot live-config lxqt-core pcmanfm-qt openbox lightdm network-manager firefox-esr lxterminal; do
@@ -14,6 +14,8 @@ grep -Fq 'BgColor=' "$root/turbotux-desktop.conf" || fail 'clave de color de PCM
 grep -Fq 'window.active.title.bg.color: #20285a' "$root/turbotux-openbox-themerc" || fail 'paleta del tema Openbox'
 grep -Fq 'Exec=lxterminal --title=TurboTux-Pit-Stop -e turbotux-welcome' "$root/turbotux-welcome.desktop" || fail 'lanzador del menú'
 grep -Fq 'turbotux-welcome' "$root/build-turbotux.sh" || fail 'integración del menú en el builder'
+grep -Fq 'turbotux-health' "$root/build-turbotux.sh" || fail 'integración del diagnóstico en el builder'
+grep -Fq 'turbotux-health' "$root/turbotux-welcome" || fail 'diagnóstico en Pit Stop'
 if find "$root" -path '*/.github/workflows/*' -type f -print -quit | grep -q .; then fail 'se encontró workflow: no debe compilarse ISO todavía'; fi
 if command -v python3 >/dev/null 2>&1; then
   python3 - "$root" <<'PYTEST'

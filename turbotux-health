@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Solo lectura: sin acceso a Internet, sin guardar informes, sin sudo.
+set -u
+export LC_ALL=C
+printf '=== TurboTux | Revisión rápida ===\n\n'
+
+printf '[Sistema]\n'
+uname -srmo 2>/dev/null || printf 'No se pudo leer la versión del sistema.\n'
+if [[ -r /proc/meminfo ]] && command -v awk >/dev/null 2>&1; then
+  awk '/^MemTotal:/ { printf "RAM total: %.0f MiB\n", $2/1024; found=1 } /^MemAvailable:/ { printf "RAM disponible: %.0f MiB\n", $2/1024 } END { if (!found) print "RAM: información no disponible." }' /proc/meminfo
+else
+  printf 'RAM: información no disponible.\n'
+fi
+
+printf '\n[Espacio de la sesión actual]\n'
+if command -v df >/dev/null 2>&1; then
+  df -h / 2>/dev/null || printf 'No se pudo consultar el espacio.\n'
+else
+  printf 'No se encontró df.\n'
+fi
+printf 'En modo live este espacio puede ser temporal; no indica espacio libre de los discos internos.\n'
+
+printf '\n[Discos detectados]\n'
+if command -v lsblk >/dev/null 2>&1; then
+  lsblk -d -o NAME,SIZE,TYPE 2>/dev/null || printf 'No se pudo consultar los discos.\n'
+else
+  printf 'No se encontró lsblk.\n'
+fi
+
+printf '\n[Red local]\n'
+if command -v nmcli >/dev/null 2>&1; then
+  if ! nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null; then
+    printf 'NetworkManager no responde o no está activo.\n'
+  fi
+else
+  printf 'No se encontró nmcli.\n'
+fi
+printf '\nSolo lectura: no cambia la configuración ni guarda o envía datos.\n'
