@@ -1,6 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<rect width="128" height="128" rx="24" fill="#10162e"/>
-<path d="M18 33h90l-8 20H75L53 98H30l22-45H10z" fill="#ff8a18"/>
-<path d="M65 53h21L65 98H44z" fill="#32d7df"/>
-<path d="M84 20h10v10H84zm12 0h10v10H96zm12 0h10v10h-10z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#10162e"/>
+      <stop offset="1" stop-color="#20285a"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd34d"/>
+      <stop offset=".48" stop-color="#ff8a18"/>
+      <stop offset="1" stop-color="#f04425"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#31e4e7"/>
+      <stop offset="1" stop-color="#3b93ff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="checks" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#f6f7fb"/>
+      <rect width="12" height="12" fill="#11162d"/>
+      <rect x="12" y="12" width="12" height="12" fill="#11162d"/>
+    </pattern>
+  </defs>
+  <!-- Fondo oscuro con marco de pista -->
+  <rect x="12" y="12" width="488" height="488" rx="108" fill="url(#bg)"/>
+  <path d="M83 353c-32-39-38-92-12-137 23-40 68-63 120-63h140" fill="none" stroke="#34406d" stroke-width="20" stroke-linecap="round"/>
+  <path d="M79 365c-27-41-28-88-4-126" fill="none" stroke="url(#cyan)" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+  <path d="M139 408h196" stroke="#f9a32b" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  <!-- T de TurboTux, dibujada como un rayo/pista -->
+  <path d="M116 146h289l-28 72H274L196 385h-83l78-167H88z" fill="#fb571f" opacity=".32" filter="url(#glow)"/>
+  <path d="M116 138h289l-28 72H274L196 377h-83l78-167H88z" fill="url(#orange)"/>
+  <path d="M274 210h73l-78 167h-83z" fill="url(#cyan)"/>
+  <!-- Bandera a cuadros original -->
+  <g transform="translate(337 65) rotate(8 60 35)" stroke="#f7f8ff" stroke-width="7" stroke-linejoin="round">
+    <path d="M14 6v73" fill="none" stroke="#8debf0" stroke-width="8" stroke-linecap="round"/>
+    <path d="M22 11h106l-14 58H22z" fill="url(#checks)"/>
+  </g>
+  <!-- Brillos de velocidad -->
+  <path d="M69 417h83M93 439h56M355 418h72" stroke="#35d8e4" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+  <circle cx="416" cy="356" r="6" fill="#ffd34d"/>
 </svg>
