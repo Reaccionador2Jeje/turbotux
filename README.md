@@ -24,14 +24,14 @@ El resultado debería quedar en `build/amd64/` si la compilación termina correc
 
 ## ¿Y los 32 bits?
 
-Son una meta del proyecto, pero aún no hay imagen de 32 bits. Debian 13 no incluye kernel ni instalador oficiales para PCs exclusivamente i386: su soporte i386 es para ejecutar software de 32 bits en máquinas amd64. Evaluaremos una base alternativa mantenida para esos equipos antes de implementar esa edición. [Información oficial de Debian](https://www.debian.org/ports/i386/).
+TurboTux de **64 bits seguirá basado en Debian**. Solo para la edición de 32 bits proponemos **antiX 26.1**, que ofrece imágenes de 32 bits y una edición Core mínima. Es una propuesta aún no implementada ni probada; hay que verificar compatibilidad, actualizaciones, licencias y construcción antes de distribuirla. Debian 13 no incluye kernel ni instalador oficiales para PCs exclusivamente i386: su soporte i386 está dirigido a equipos amd64. [Información oficial de Debian](https://www.debian.org/ports/i386/) · [Descargas oficiales de antiX](https://antixlinux.com/download/).
 
 ## Siguientes pasos
 
 - Compilar la primera ISO y arrancarla en una VM.
 - Medir memoria y rendimiento en hardware real; reducir paquetes según los resultados.
 - Aplicar el fondo y diseñar el tema visual, iconos y pantalla de inicio.
-- Investigar una base mantenida para equipos i386 y probarla por separado.
+- Evaluar antiX de 32 bits como base, y probar esa edición por separado.
 - Diseñar y probar una opción de instalación, antes de prometer soporte de instalación.
 
 La identidad gráfica será original; el proyecto no está asociado oficialmente a marcas de carreras o juguetes.
