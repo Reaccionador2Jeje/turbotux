@@ -11,6 +11,7 @@ for package in live-boot live-config lxqt-core pcmanfm-qt openbox lightdm networ
 done
 grep -Fq 'Wallpaper=/usr/share/backgrounds/turbotux/pista.svg' "$root/turbotux-desktop.conf" || fail 'ruta de fondo'
 grep -Fq 'BgColor=' "$root/turbotux-desktop.conf" || fail 'clave de color de PCManFM-Qt'
+grep -Fq 'window.active.title.bg.color: #20285a' "$root/turbotux-openbox-themerc" || fail 'paleta del tema Openbox'
 grep -Fq 'Exec=lxterminal --title=TurboTux-Pit-Stop -e turbotux-welcome' "$root/turbotux-welcome.desktop" || fail 'lanzador del menú'
 grep -Fq 'turbotux-welcome' "$root/build-turbotux.sh" || fail 'integración del menú en el builder'
 if find "$root" -path '*/.github/workflows/*' -type f -print -quit | grep -q .; then fail 'se encontró workflow: no debe compilarse ISO todavía'; fi
@@ -19,6 +20,9 @@ if command -v python3 >/dev/null 2>&1; then
 import sys, xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(sys.argv[1])
+tree=ET.parse(root/'turbotux-openbox-rc.xml')
+ns={'o':'http://openbox.org/3.4/rc'}
+assert tree.find('./o:theme/o:name', ns).text == 'TurboTux'
 for name in ('turbotux-wallpaper.svg','turbotux-logo.svg'):
     ET.parse(root/name)
 PYTEST

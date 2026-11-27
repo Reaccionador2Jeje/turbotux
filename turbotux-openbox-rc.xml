@@ -1,0 +1,608 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ns0:openbox_config xmlns:ns0="http://openbox.org/3.4/rc">
+
+<ns0:resistance>
+  <ns0:strength>10</ns0:strength>
+  <ns0:screen_edge_strength>20</ns0:screen_edge_strength>
+</ns0:resistance>
+
+<ns0:focus>
+  <ns0:focusNew>yes</ns0:focusNew>
+  
+  <ns0:followMouse>no</ns0:followMouse>
+  
+  <ns0:focusLast>yes</ns0:focusLast>
+  
+  <ns0:underMouse>no</ns0:underMouse>
+  
+  <ns0:focusDelay>200</ns0:focusDelay>
+  
+  <ns0:raiseOnFocus>no</ns0:raiseOnFocus>
+  
+</ns0:focus>
+
+<ns0:placement>
+  <ns0:policy>Smart</ns0:policy>
+  
+  <ns0:center>yes</ns0:center>
+  
+  <ns0:monitor>Primary</ns0:monitor>
+  
+  <ns0:primaryMonitor>1</ns0:primaryMonitor>
+  
+</ns0:placement>
+
+<ns0:theme>
+  <ns0:name>TurboTux</ns0:name>
+  <ns0:titleLayout>NLIMC</ns0:titleLayout>
+  
+  <ns0:keepBorder>yes</ns0:keepBorder>
+  <ns0:animateIconify>yes</ns0:animateIconify>
+  <ns0:font place="ActiveWindow">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>8</ns0:size>
+    
+    <ns0:weight>bold</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+  <ns0:font place="InactiveWindow">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>8</ns0:size>
+    
+    <ns0:weight>bold</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+  <ns0:font place="MenuHeader">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>9</ns0:size>
+    
+    <ns0:weight>normal</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+  <ns0:font place="MenuItem">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>9</ns0:size>
+    
+    <ns0:weight>normal</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+  <ns0:font place="ActiveOnScreenDisplay">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>9</ns0:size>
+    
+    <ns0:weight>bold</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+  <ns0:font place="InactiveOnScreenDisplay">
+    <ns0:name>sans</ns0:name>
+    <ns0:size>9</ns0:size>
+    
+    <ns0:weight>bold</ns0:weight>
+    
+    <ns0:slant>normal</ns0:slant>
+    
+  </ns0:font>
+</ns0:theme>
+
+<ns0:desktops>
+  
+  <ns0:number>4</ns0:number>
+  <ns0:firstdesk>1</ns0:firstdesk>
+  <ns0:names>
+    
+  </ns0:names>
+  <ns0:popupTime>875</ns0:popupTime>
+  
+</ns0:desktops>
+
+<ns0:resize>
+  <ns0:drawContents>yes</ns0:drawContents>
+  <ns0:popupShow>Nonpixel</ns0:popupShow>
+  
+  <ns0:popupPosition>Center</ns0:popupPosition>
+  
+  <ns0:popupFixedPosition>
+    
+
+    <ns0:x>10</ns0:x>
+    
+    <ns0:y>10</ns0:y>
+    
+  </ns0:popupFixedPosition>
+</ns0:resize>
+
+
+<ns0:margins>
+  <ns0:top>0</ns0:top>
+  <ns0:bottom>0</ns0:bottom>
+  <ns0:left>0</ns0:left>
+  <ns0:right>0</ns0:right>
+</ns0:margins>
+
+<ns0:dock>
+  <ns0:position>TopLeft</ns0:position>
+  
+  <ns0:floatingX>0</ns0:floatingX>
+  <ns0:floatingY>0</ns0:floatingY>
+  <ns0:noStrut>no</ns0:noStrut>
+  <ns0:stacking>Above</ns0:stacking>
+  
+  <ns0:direction>Vertical</ns0:direction>
+  
+  <ns0:autoHide>no</ns0:autoHide>
+  <ns0:hideDelay>300</ns0:hideDelay>
+  
+  <ns0:showDelay>300</ns0:showDelay>
+  
+  <ns0:moveButton>Middle</ns0:moveButton>
+  
+</ns0:dock>
+
+<ns0:keyboard>
+  <ns0:chainQuitKey>C-g</ns0:chainQuitKey>
+
+  
+  <ns0:keybind key="C-A-Left">
+    <ns0:action name="GoToDesktop"><ns0:to>left</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="C-A-Right">
+    <ns0:action name="GoToDesktop"><ns0:to>right</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="C-A-Up">
+    <ns0:action name="GoToDesktop"><ns0:to>up</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="C-A-Down">
+    <ns0:action name="GoToDesktop"><ns0:to>down</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="S-A-Left">
+    <ns0:action name="SendToDesktop"><ns0:to>left</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="S-A-Right">
+    <ns0:action name="SendToDesktop"><ns0:to>right</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="S-A-Up">
+    <ns0:action name="SendToDesktop"><ns0:to>up</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="S-A-Down">
+    <ns0:action name="SendToDesktop"><ns0:to>down</ns0:to><ns0:wrap>no</ns0:wrap></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-F1">
+    <ns0:action name="GoToDesktop"><ns0:to>1</ns0:to></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-F2">
+    <ns0:action name="GoToDesktop"><ns0:to>2</ns0:to></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-F3">
+    <ns0:action name="GoToDesktop"><ns0:to>3</ns0:to></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-F4">
+    <ns0:action name="GoToDesktop"><ns0:to>4</ns0:to></ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-d">
+    <ns0:action name="ToggleShowDesktop" />
+  </ns0:keybind>
+
+  
+  <ns0:keybind key="A-F4">
+    <ns0:action name="Close" />
+  </ns0:keybind>
+  <ns0:keybind key="A-Escape">
+    <ns0:action name="Lower" />
+    <ns0:action name="FocusToBottom" />
+    <ns0:action name="Unfocus" />
+  </ns0:keybind>
+  <ns0:keybind key="A-space">
+    <ns0:action name="ShowMenu"><ns0:menu>client-menu</ns0:menu></ns0:action>
+  </ns0:keybind>
+  
+  <ns0:keybind key="A-Print">
+    <ns0:action name="Execute"><ns0:command>scrot -s</ns0:command></ns0:action>
+  </ns0:keybind>
+
+  
+  <ns0:keybind key="A-Tab">
+    <ns0:action name="NextWindow">
+      <ns0:finalactions>
+        <ns0:action name="Focus" />
+        <ns0:action name="Raise" />
+        <ns0:action name="Unshade" />
+      </ns0:finalactions>
+    </ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="A-S-Tab">
+    <ns0:action name="PreviousWindow">
+      <ns0:finalactions>
+        <ns0:action name="Focus" />
+        <ns0:action name="Raise" />
+        <ns0:action name="Unshade" />
+      </ns0:finalactions>
+    </ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="C-A-Tab">
+    <ns0:action name="NextWindow">
+      <ns0:panels>yes</ns0:panels><ns0:desktop>yes</ns0:desktop>
+      <ns0:finalactions>
+        <ns0:action name="Focus" />
+        <ns0:action name="Raise" />
+        <ns0:action name="Unshade" />
+      </ns0:finalactions>
+    </ns0:action>
+  </ns0:keybind>
+
+  
+  <ns0:keybind key="W-S-Right">
+    <ns0:action name="DirectionalCycleWindows">
+      <ns0:direction>right</ns0:direction>
+    </ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-S-Left">
+    <ns0:action name="DirectionalCycleWindows">
+      <ns0:direction>left</ns0:direction>
+    </ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-S-Up">
+    <ns0:action name="DirectionalCycleWindows">
+      <ns0:direction>up</ns0:direction>
+    </ns0:action>
+  </ns0:keybind>
+  <ns0:keybind key="W-S-Down">
+    <ns0:action name="DirectionalCycleWindows">
+      <ns0:direction>down</ns0:direction>
+    </ns0:action>
+  </ns0:keybind>
+
+  
+  <ns0:keybind key="W-e">
+    <ns0:action name="Execute">
+      <ns0:startupnotify>
+        <ns0:enabled>true</ns0:enabled>
+        <ns0:name>Konqueror</ns0:name>
+      </ns0:startupnotify>
+      <ns0:command>kfmclient openProfile filemanagement</ns0:command>
+    </ns0:action>
+  </ns0:keybind>
+  
+  <ns0:keybind key="Print">
+    <ns0:action name="Execute"><ns0:command>scrot</ns0:command></ns0:action>
+  </ns0:keybind>
+</ns0:keyboard>
+
+<ns0:mouse>
+  <ns0:dragThreshold>1</ns0:dragThreshold>
+  
+  <ns0:doubleClickTime>500</ns0:doubleClickTime>
+  
+  <ns0:screenEdgeWarpTime>400</ns0:screenEdgeWarpTime>
+  
+  <ns0:screenEdgeWarpMouse>false</ns0:screenEdgeWarpMouse>
+  
+
+  <ns0:context name="Frame">
+    <ns0:mousebind button="A-Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Left" action="Click">
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Left" action="Drag">
+      <ns0:action name="Move" />
+    </ns0:mousebind>
+
+    <ns0:mousebind button="A-Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Right" action="Drag">
+      <ns0:action name="Resize" />
+    </ns0:mousebind> 
+
+    <ns0:mousebind button="A-Middle" action="Press">
+      <ns0:action name="Lower" />
+      <ns0:action name="FocusToBottom" />
+      <ns0:action name="Unfocus" />
+    </ns0:mousebind>
+
+    <ns0:mousebind button="A-Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="C-A-Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="C-A-Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-S-Up" action="Click">
+      <ns0:action name="SendToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-S-Down" action="Click">
+      <ns0:action name="SendToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Titlebar">
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Move" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="DoubleClick">
+      <ns0:action name="ToggleMaximize" />
+    </ns0:mousebind>
+
+    <ns0:mousebind button="Up" action="Click">
+      <ns0:action name="if">
+        <ns0:shaded>no</ns0:shaded>
+        <ns0:then>
+          <ns0:action name="Shade" />
+          <ns0:action name="FocusToBottom" />
+          <ns0:action name="Unfocus" />
+          <ns0:action name="Lower" />
+        </ns0:then>
+      </ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="Down" action="Click">
+      <ns0:action name="if">
+        <ns0:shaded>yes</ns0:shaded>
+        <ns0:then>
+          <ns0:action name="Unshade" />
+          <ns0:action name="Raise" />
+        </ns0:then>
+      </ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Titlebar Top Right Bottom Left TLCorner TRCorner BRCorner BLCorner">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+
+    <ns0:mousebind button="Middle" action="Press">
+      <ns0:action name="Lower" />
+      <ns0:action name="FocusToBottom" />
+      <ns0:action name="Unfocus" />
+    </ns0:mousebind>
+
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="ShowMenu"><ns0:menu>client-menu</ns0:menu></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Top">
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Resize"><ns0:edge>top</ns0:edge></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Left">
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Resize"><ns0:edge>left</ns0:edge></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Right">
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Resize"><ns0:edge>right</ns0:edge></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Bottom">
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Resize"><ns0:edge>bottom</ns0:edge></ns0:action>
+    </ns0:mousebind>
+
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="ShowMenu"><ns0:menu>client-menu</ns0:menu></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="TRCorner BRCorner TLCorner BLCorner">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Drag">
+      <ns0:action name="Resize" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Client">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Middle" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Icon">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+      <ns0:action name="ShowMenu"><ns0:menu>client-menu</ns0:menu></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="ShowMenu"><ns0:menu>client-menu</ns0:menu></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="AllDesktops">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Click">
+      <ns0:action name="ToggleOmnipresent" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Shade">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Click">
+      <ns0:action name="ToggleShade" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Iconify">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Click">
+      <ns0:action name="Iconify" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Maximize">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Middle" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Click">
+      <ns0:action name="ToggleMaximize" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Middle" action="Click">
+      <ns0:action name="ToggleMaximize"><ns0:direction>vertical</ns0:direction></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="Right" action="Click">
+      <ns0:action name="ToggleMaximize"><ns0:direction>horizontal</ns0:direction></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Close">
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+      <ns0:action name="Unshade" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Left" action="Click">
+      <ns0:action name="Close" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Desktop">
+    <ns0:mousebind button="Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+
+    <ns0:mousebind button="A-Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="C-A-Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="C-A-Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+
+    <ns0:mousebind button="Left" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="Focus" />
+      <ns0:action name="Raise" />
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="Root">
+    
+    <ns0:mousebind button="Middle" action="Press">
+      <ns0:action name="ShowMenu"><ns0:menu>client-list-combined-menu</ns0:menu></ns0:action>
+    </ns0:mousebind> 
+    <ns0:mousebind button="Right" action="Press">
+      <ns0:action name="ShowMenu"><ns0:menu>root-menu</ns0:menu></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+
+  <ns0:context name="MoveResize">
+    <ns0:mousebind button="Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Up" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>previous</ns0:to></ns0:action>
+    </ns0:mousebind>
+    <ns0:mousebind button="A-Down" action="Click">
+      <ns0:action name="GoToDesktop"><ns0:to>next</ns0:to></ns0:action>
+    </ns0:mousebind>
+  </ns0:context>
+</ns0:mouse>
+
+<ns0:menu>
+  
+
+  
+  
+  <ns0:file>/var/lib/openbox/debian-menu.xml</ns0:file>
+  <ns0:file>menu.xml</ns0:file>
+  <ns0:hideDelay>200</ns0:hideDelay>
+  
+  <ns0:middle>no</ns0:middle>
+  
+  <ns0:submenuShowDelay>100</ns0:submenuShowDelay>
+  
+  <ns0:submenuHideDelay>400</ns0:submenuHideDelay>
+  
+  <ns0:showIcons>yes</ns0:showIcons>
+  
+  <ns0:manageDesktops>yes</ns0:manageDesktops>
+  
+</ns0:menu>
+
+<ns0:applications>
+
+</ns0:applications>
+
+</ns0:openbox_config>

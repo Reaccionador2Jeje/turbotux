@@ -30,7 +30,7 @@ if [[ ! -r /etc/os-release ]] || ! grep -qx 'VERSION_CODENAME=trixie' /etc/os-re
   exit 1
 fi
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg README.md; do
+for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg turbotux-openbox-rc.xml turbotux-openbox-themerc README.md; do
   [[ -f "$root/$file" && -r "$root/$file" ]] || { echo "Falta el archivo del sistema: $file" >&2; exit 1; }
 done
 out="$root/build/amd64"
@@ -51,6 +51,8 @@ lb config \
 mkdir -p config/package-lists \
   config/includes.chroot/usr/share/backgrounds/turbotux \
   config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt \
+  config/includes.chroot/etc/skel/.config/openbox \
+  config/includes.chroot/usr/share/themes/TurboTux/openbox-3 \
   config/includes.chroot/usr/local/bin \
   config/includes.chroot/usr/share/applications \
   config/includes.chroot/usr/share/pixmaps \
@@ -58,6 +60,8 @@ mkdir -p config/package-lists \
 install -m 0644 "$root/turbotux-packages.list" config/package-lists/turbotux.list.chroot
 install -m 0644 "$root/turbotux-wallpaper.svg" config/includes.chroot/usr/share/backgrounds/turbotux/pista.svg
 install -m 0644 "$root/turbotux-desktop.conf" config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt/settings.conf
+install -m 0644 "$root/turbotux-openbox-rc.xml" config/includes.chroot/etc/skel/.config/openbox/rc.xml
+install -m 0644 "$root/turbotux-openbox-themerc" config/includes.chroot/usr/share/themes/TurboTux/openbox-3/themerc
 install -m 0755 "$root/turbotux-info" config/includes.chroot/usr/local/bin/turbotux-info
 install -m 0755 "$root/turbotux-welcome" config/includes.chroot/usr/local/bin/turbotux-welcome
 install -m 0644 "$root/turbotux-info.desktop" config/includes.chroot/usr/share/applications/turbotux-info.desktop
