@@ -4,7 +4,7 @@ Una distro de AtDev para dar otra vuelta a PCs antiguos, con una estética origi
 
 ## Primera vuelta: live experimental de 64 bits
 
-El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original y una configuración inicial de escritorio; todavía falta comprobar que se apliquen al iniciar la sesión. También incluye `turbotux-info`, una herramienta local para consultar el kernel, la arquitectura y la memoria. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
+El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original y una configuración inicial de escritorio; todavía falta comprobar que se apliquen al iniciar la sesión. También incluye `turbotux-info` para consultar el kernel, procesador, arquitectura y memoria, y el menú local TurboTux Pit Stop. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
 
 **Estado:** la sintaxis del script se ha revisado, pero todavía no se ha compilado ni arrancado la ISO. El rendimiento y la compatibilidad con equipos antiguos no están verificados.
 
@@ -29,11 +29,11 @@ TurboTux de **64 bits seguirá basado en Debian**. Solo para la edición de 32 b
 ## Código del sistema
 
 - `turbotux-packages.list`: paquetes para el sistema Debian amd64.
-- `turbotux-wallpaper.svg` y `turbotux-desktop.conf`: identidad visual y preferencias iniciales de PCManFM-Qt/LXQt.
-- `turbotux-info` y `turbotux-info.desktop`: utilidad local y acceso desde el menú.
+- `turbotux-wallpaper.svg`, `turbotux-logo.svg` y `turbotux-desktop.conf`: arte original y preferencias iniciales de PCManFM-Qt/LXQt.
+- `turbotux-info`, `turbotux-welcome` y sus lanzadores: diagnóstico local y menú Pit Stop.
 - `build-turbotux.sh`: integra esos archivos en una imagen live cuando se decida compilarla. No crea ni configura GitHub Actions.
 
-Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
+La comprobación estática se ejecuta con `bash check-profile.sh`; no instala nada ni genera una ISO. Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
 
 ## Siguientes pasos
 

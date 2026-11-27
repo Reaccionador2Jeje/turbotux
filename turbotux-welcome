@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Bienvenida local de TurboTux: no conecta a internet ni recopila datos.
+set -eu
+while true; do
+  clear 2>/dev/null || true
+  cat <<'MENU'
+╔══════════════════════════════════════╗
+║          TURBOTUX · PIT STOP         ║
+╚══════════════════════════════════════╝
+
+  1) Revisar este equipo
+  2) Configurar el escritorio
+  3) Abrir el gestor de archivos
+  4) Leer acerca de TurboTux
+  0) Salir
+
+MENU
+  printf 'Elige una opción: '
+  IFS= read -r choice || exit 0
+  case "$choice" in
+    1) turbotux-info; printf '\nPresiona Enter para volver...'; IFS= read -r _ || true ;;
+    2) if command -v lxqt-config >/dev/null 2>&1; then lxqt-config || true; else printf 'No se encontró lxqt-config.\n'; fi ;;
+    3) if command -v pcmanfm-qt >/dev/null 2>&1; then pcmanfm-qt "$HOME" >/dev/null 2>&1 & else printf 'No se encontró PCManFM-Qt.\n'; fi ;;
+    4) if command -v less >/dev/null 2>&1 && [[ -r /usr/share/doc/turbotux/README.md ]]; then less /usr/share/doc/turbotux/README.md; else printf 'Consulta el README del proyecto: https://github.com/Reaccionador2Jeje/turbotux\n'; printf '\nPresiona Enter para volver...'; IFS= read -r _ || true; fi ;;
+    0|q|Q) exit 0 ;;
+    *) printf 'Opción no válida.\n'; sleep 1 ;;
+  esac
+done

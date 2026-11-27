@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Herramienta local: no recopila ni envía información.
+# Diagnóstico local, sin red y sin recolectar datos.
 set -eu
 printf '=== TurboTux | Información del equipo ===\n\n'
 printf 'Kernel: '; uname -sr
 printf 'Arquitectura: '; uname -m
-if command -v free >/dev/null 2>&1; then
-  printf '\nMemoria (MiB):\n'; free -m
-else
-  printf '\nMemoria: no disponible (falta free).\n'
+if [[ -r /proc/cpuinfo ]]; then
+  cpu=$(awk -F ': ' '/^(model name|Hardware)[[:space:]]*:/ { print $2; exit }' /proc/cpuinfo)
+  [[ -z "$cpu" ]] || printf 'Procesador: %s\n' "$cpu"
 fi
-printf '\nTurboTux está en desarrollo.\n'
+if [[ -r /proc/meminfo ]]; then
+  awk '/^MemTotal:/ { printf "Memoria total: %.0f MiB\n", $2/1024 } /^MemAvailable:/ { printf "Memoria disponible: %.0f MiB\n", $2/1024 }' /proc/meminfo
+elif command -v free >/dev/null 2>&1; then
+  printf '\n'; free -m
+else
+  printf 'Memoria: no disponible.\n'
+fi
+printf '\nTurboTux está en desarrollo; estos datos no se guardan ni se envían.\n'

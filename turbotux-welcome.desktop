@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TurboTux Pit Stop
+Comment=Bienvenida y herramientas rápidas del sistema
+Exec=lxterminal --title=TurboTux-Pit-Stop -e turbotux-welcome
+Icon=/usr/share/pixmaps/turbotux.svg
+Terminal=false
+Categories=System;Utility;

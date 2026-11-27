@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Static checks only. Does not install packages or build an ISO.
+set -Eeuo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+for file in build-turbotux.sh turbotux-info turbotux-welcome; do
+  bash -n "$root/$file" || fail "sintaxis de $file"
+done
+for package in live-boot live-config lxqt-core pcmanfm-qt openbox lightdm network-manager firefox-esr lxterminal; do
+  grep -Fxq "$package" "$root/turbotux-packages.list" || fail "falta paquete $package"
+done
+grep -Fq 'Wallpaper=/usr/share/backgrounds/turbotux/pista.svg' "$root/turbotux-desktop.conf" || fail 'ruta de fondo'
+grep -Fq 'BgColor=' "$root/turbotux-desktop.conf" || fail 'clave de color de PCManFM-Qt'
+grep -Fq 'Exec=lxterminal --title=TurboTux-Pit-Stop -e turbotux-welcome' "$root/turbotux-welcome.desktop" || fail 'lanzador del menú'
+grep -Fq 'turbotux-welcome' "$root/build-turbotux.sh" || fail 'integración del menú en el builder'
+if find "$root" -path '*/.github/workflows/*' -type f -print -quit | grep -q .; then fail 'se encontró workflow: no debe compilarse ISO todavía'; fi
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$root" <<'PYTEST'
+import sys, xml.etree.ElementTree as ET
+from pathlib import Path
+root=Path(sys.argv[1])
+for name in ('turbotux-wallpaper.svg','turbotux-logo.svg'):
+    ET.parse(root/name)
+PYTEST
+fi
+printf 'OK: perfil, configuración, SVG y scripts; no se construyó ninguna ISO.\n'
