@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Herramienta local: no recopila ni envía información.
+set -eu
+printf '=== TurboTux | Información del equipo ===\n\n'
+printf 'Kernel: '; uname -sr
+printf 'Arquitectura: '; uname -m
+if command -v free >/dev/null 2>&1; then
+  printf '\nMemoria (MiB):\n'; free -m
+else
+  printf '\nMemoria: no disponible (falta free).\n'
+fi
+printf '\nTurboTux está en desarrollo.\n'

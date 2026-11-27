@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TurboTux - Información del equipo
+Comment=Ver arquitectura, kernel y memoria
+Exec=turbotux-info
+Icon=utilities-system-monitor
+Terminal=true
+Categories=System;Utility;

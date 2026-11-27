@@ -4,7 +4,7 @@ Una distro de AtDev para dar otra vuelta a PCs antiguos, con una estética origi
 
 ## Primera vuelta: live experimental de 64 bits
 
-El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. Incluye un fondo SVG original en `/usr/share/backgrounds/turbotux/pista.svg`; aún hay que seleccionarlo manualmente en el escritorio. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
+El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original y una configuración inicial de escritorio; todavía falta comprobar que se apliquen al iniciar la sesión. También incluye `turbotux-info`, una herramienta local para consultar el kernel, la arquitectura y la memoria. La imagen es **live**, sin instalador: no está lista para instalarse en disco.
 
 **Estado:** la sintaxis del script se ha revisado, pero todavía no se ha compilado ni arrancado la ISO. El rendimiento y la compatibilidad con equipos antiguos no están verificados.
 
@@ -26,11 +26,20 @@ El resultado debería quedar en `build/amd64/` si la compilación termina correc
 
 TurboTux de **64 bits seguirá basado en Debian**. Solo para la edición de 32 bits proponemos **antiX 26.1**, que ofrece imágenes de 32 bits y una edición Core mínima. Es una propuesta aún no implementada ni probada; hay que verificar compatibilidad, actualizaciones, licencias y construcción antes de distribuirla. Debian 13 no incluye kernel ni instalador oficiales para PCs exclusivamente i386: su soporte i386 está dirigido a equipos amd64. [Información oficial de Debian](https://www.debian.org/ports/i386/) · [Descargas oficiales de antiX](https://antixlinux.com/download/).
 
+## Código del sistema
+
+- `turbotux-packages.list`: paquetes para el sistema Debian amd64.
+- `turbotux-wallpaper.svg` y `turbotux-desktop.conf`: identidad visual y preferencias iniciales de PCManFM-Qt/LXQt.
+- `turbotux-info` y `turbotux-info.desktop`: utilidad local y acceso desde el menú.
+- `build-turbotux.sh`: integra esos archivos en una imagen live cuando se decida compilarla. No crea ni configura GitHub Actions.
+
+Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
+
 ## Siguientes pasos
 
-- Compilar la primera ISO y arrancarla en una VM.
+- Continuar codificando y revisando los componentes del sistema antes de compilar la primera ISO; luego probarla en una VM.
 - Medir memoria y rendimiento en hardware real; reducir paquetes según los resultados.
-- Aplicar el fondo y diseñar el tema visual, iconos y pantalla de inicio.
+- Verificar que se aplique el fondo y desarrollar el tema visual, iconos y pantalla de inicio.
 - Evaluar antiX de 32 bits como base, y probar esa edición por separado.
 - Diseñar y probar una opción de instalación, antes de prometer soporte de instalación.
 

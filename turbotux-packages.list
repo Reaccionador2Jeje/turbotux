@@ -1,0 +1,14 @@
+# Perfil experimental Debian 13 amd64: un paquete por línea
+live-boot
+live-config
+systemd-sysv
+lxqt-core
+pcmanfm-qt
+openbox
+lightdm
+xserver-xorg
+network-manager
+network-manager-gnome
+firefox-esr
+lxterminal
+firmware-linux-free
