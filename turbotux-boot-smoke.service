@@ -1,6 +1,6 @@
 [Unit]
 Description=TurboTux boot smoke check (local, no data collection)
-After=lightdm.service
+After=display-manager.service
 
 [Service]
 Type=oneshot
@@ -10,4 +10,4 @@ StandardError=journal+console
 TimeoutStartSec=75
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=graphical.target
