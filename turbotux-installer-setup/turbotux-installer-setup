@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Stage the experimental Calamares UI and Debian-network package source helper.
+set -Eeuo pipefail
+[[ $EUID -eq 0 ]] || { echo 'Run as root during image assembly.' >&2; exit 1; }
+root=${1:?usage: turbotux-installer-setup REPOSITORY_ROOT}
+include="$root/config/includes.chroot"
+mkdir -p "$include/usr/share/applications" "$include/etc/skel/Desktop" "$include/usr/share/calamares/helpers" "$include/usr/share/doc/turbotux"
+cat > "$include/usr/share/applications/turbotux-installer.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Install TurboTux (experimental)
+Comment=Install TurboTux to a selected disk; may erase data
+Exec=pkexec /usr/bin/calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;
+EOF
+install -m 0644 "$include/usr/share/applications/turbotux-installer.desktop" "$include/etc/skel/Desktop/Install-TurboTux.desktop"
+cat > "$include/usr/share/calamares/helpers/calamares-sources-media" <<'EOF'
+#!/bin/sh
+# Don't assume live-build provides a local APT repo on its ISO.
+set -eu
+CHROOT=$(mount | awk '/proc/ && /calamares/ {sub("/proc.*", ""); print $3; exit}')
+[ -n "$CHROOT" ] || { echo 'Calamares target chroot not found' >&2; exit 1; }
+mkdir -p "$CHROOT/etc/apt/sources.list.d"
+rm -f "$CHROOT/etc/apt/sources.list.d/base.list" "$CHROOT/etc/apt/sources.list.d/debian-live-media.list" "$CHROOT/etc/apt/sources.list"
+cat > "$CHROOT/etc/apt/sources.list" <<'APT'
+deb https://deb.debian.org/debian trixie main contrib non-free non-free-firmware
+deb https://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
+deb https://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware
+APT
+chroot "$CHROOT" apt-get update
+EOF
+cat > "$include/usr/share/calamares/helpers/calamares-sources-media-unmount" <<'EOF'
+#!/bin/sh
+# No live-media bind mount is used by TurboTux.
+exit 0
+EOF
+chmod 0755 "$include/usr/share/calamares/helpers/calamares-sources-media" "$include/usr/share/calamares/helpers/calamares-sources-media-unmount"
+cat > "$include/usr/share/doc/turbotux/INSTALLER-EXPERIMENTAL.txt" <<'EOF'
+EXPERIMENTAL INSTALLER: Calamares can repartition/format the selected disk.
+Never test on a real disk. Use only a newly created disposable VM disk. Network
+access is required during installation to fetch Debian packages including GRUB;
+no local APT repository is assumed to exist on the live ISO. Installation is not
+verified until fresh BIOS and UEFI VM installs and reboots both pass.
+EOF
