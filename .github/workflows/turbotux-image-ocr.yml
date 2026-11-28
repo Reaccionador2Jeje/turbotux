@@ -1,0 +1,239 @@
+name: TurboTux amd64 image and boot check with OCR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Static checks
+        run: |
+          bash check-profile.sh
+          python3 test-health.py
+
+      - name: Build ISO in disposable Debian 13 container
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/turbotux-out"
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP/turbotux-out:/out" \
+            debian:trixie bash -euxo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                live-build debootstrap xorriso ca-certificates
+              mkdir -p /work
+              cp -a /src/. /work/
+              cd /work
+              bash check-profile.sh
+              bash build-turbotux.sh amd64
+              mapfile -t images < <(find /work/build/amd64 -maxdepth 1 -type f -name "*.iso" -print)
+              test "${#images[@]}" -eq 1
+              cp "${images[0]}" /out/TurboTux-amd64.iso
+            '
+
+      - name: Install QEMU for smoke boot
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 xorriso tesseract-ocr
+
+      - name: Boot ISO and verify system check
+        shell: bash
+        run: |
+          set -euo pipefail
+          iso="$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso"
+          log="$RUNNER_TEMP/turbotux-qemu-serial.log"
+          qemu_log="$RUNNER_TEMP/turbotux-qemu.log"
+          qemu_debug_log="$RUNNER_TEMP/turbotux-qemu-debug.log"
+          monitor="$RUNNER_TEMP/turbotux-qemu-monitor.sock"
+          screen="$RUNNER_TEMP/turbotux-screen.ppm"
+          qemu-system-x86_64 \
+            -machine accel=tcg \
+            -m 2048 -smp 2 \
+            -display none -serial "file:$log" \
+            -qmp "unix:$monitor,server=on,wait=off" \
+            -d guest_errors,unimp -D "$qemu_debug_log" \
+            -no-reboot -boot order=d -cdrom "$iso" \
+            >"$qemu_log" 2>&1 &
+          qemu_pid=$!
+          cleanup() { kill "$qemu_pid" 2>/dev/null || true; wait "$qemu_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          for _ in $(seq 1 180); do
+            if grep -q 'TURBOTUX_BOOT_SMOKE_OK: files and LightDM active' "$log" 2>/dev/null; then
+              echo 'QEMU boot check passed: TurboTux reached LightDM and the system files were present.'
+              exit 0
+            fi
+            if grep -q 'TURBOTUX_BOOT_SMOKE_FAIL:' "$log" 2>/dev/null; then
+              cat "$log"
+              exit 1
+            fi
+            if ! kill -0 "$qemu_pid" 2>/dev/null; then
+              echo "QEMU debug log ($qemu_debug_log):"
+              cat "$qemu_debug_log" 2>/dev/null || true
+              echo "QEMU stderr and serial logs:"
+              cat "$qemu_log" "$log" 2>/dev/null || true
+              echo 'QEMU exited before the boot smoke check.' >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          xorriso -indev "$iso" -report_el_torito plain > "$RUNNER_TEMP/turbotux-eltorito.txt" 2>&1 || true
+          echo "ISO El Torito report ($RUNNER_TEMP/turbotux-eltorito.txt):"
+          cat "$RUNNER_TEMP/turbotux-eltorito.txt" 2>/dev/null || true
+          python3 - "$monitor" "$screen" "$RUNNER_TEMP/turbotux-qmp-transcript.jsonl" <<'PY'
+          import json, pathlib, socket, sys, time
+          sock_path, image_path, transcript = sys.argv[1:]
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          log = open(transcript, "w", encoding="utf-8")
+          def receive():
+              data = bytearray()
+              while b"\n" not in data:
+                  block = s.recv(65536)
+                  if not block:
+                      raise RuntimeError("QMP socket closed")
+                  data.extend(block)
+              line, _, rest = data.partition(b"\n")
+              # QMP messages are newline-delimited JSON; retain any extra bytes.
+              receive.buffer = bytearray(rest)
+              obj = json.loads(line)
+              log.write(json.dumps(obj, sort_keys=True) + "\n")
+              log.flush()
+              print(json.dumps(obj, sort_keys=True))
+              return obj
+          receive.buffer = bytearray()
+          def next_message():
+              if b"\n" in receive.buffer:
+                  line, _, rest = receive.buffer.partition(b"\n")
+                  receive.buffer = bytearray(rest)
+                  obj = json.loads(line)
+                  log.write(json.dumps(obj, sort_keys=True) + "\n")
+                  log.flush()
+                  print(json.dumps(obj, sort_keys=True))
+                  return obj
+              return receive()
+          def command(name, args=None, ident=None):
+              ident = ident or name
+              payload = {"execute": name, "id": ident}
+              if args is not None: payload["arguments"] = args
+              s.sendall((json.dumps(payload) + "\r\n").encode())
+              while True:
+                  obj = next_message()
+                  if obj.get("id") == ident:
+                      return obj
+          try:
+              s.settimeout(8)
+              s.connect(sock_path)
+              greeting = next_message()
+              print("QMP greeting:", json.dumps(greeting, sort_keys=True))
+              command("qmp_capabilities", ident="capabilities")
+              for name, args in [
+                  ("human-monitor-command", {"command-line": "info status"}),
+                  ("human-monitor-command", {"command-line": "info block"}),
+                  ("human-monitor-command", {"command-line": "info roms"}),
+                  ("human-monitor-command", {"command-line": "screendump " + image_path}),
+              ]:
+                  command(name, args)
+              img = pathlib.Path(image_path)
+              print("SCREENSHOT:", img.exists(), img.stat().st_size if img.exists() else 0)
+          except Exception as exc:
+              print("QMP diagnostic capture failed:", repr(exc))
+          finally:
+              s.close()
+              log.close()
+          PY
+          if [[ -s "$screen" ]]; then
+            stats="$RUNNER_TEMP/turbotux-screen-stats.txt"
+            ocr="$RUNNER_TEMP/turbotux-screen-ocr.txt"
+            python3 - "$screen" <<'PY' | tee "$stats"
+          import pathlib, sys
+          data = pathlib.Path(sys.argv[1]).read_bytes()
+          pos = 0
+          def token():
+              global pos
+              while pos < len(data):
+                  if data[pos] in b" \t\r\n":
+                      pos += 1
+                  elif data[pos] == 35:
+                      while pos < len(data) and data[pos] not in b"\r\n": pos += 1
+                  else:
+                      break
+              start = pos
+              while pos < len(data) and data[pos] not in b" \t\r\n#": pos += 1
+              return data[start:pos]
+          magic, width, height, maxval = token(), int(token()), int(token()), int(token())
+          if pos < len(data) and data[pos] in b" \t\r\n":
+              first = data[pos]
+              pos += 1
+              if first == 13 and pos < len(data) and data[pos] == 10: pos += 1
+          pixels = data[pos:]
+          print(f"Screenshot: {width}x{height}, format={magic.decode(errors='replace')}, maxval={maxval}, file_bytes={len(data)}")
+          if magic != b"P6" or maxval != 255 or len(pixels) < width * height * 3:
+              print(f"Pixel statistics unavailable (unexpected/truncated PPM data; payload_bytes={len(pixels)})")
+          else:
+              pixels = pixels[:width * height * 3]
+              channels = [sum(pixels[i::3]) / (width * height) for i in range(3)]
+              black = sum(1 for i in range(0, len(pixels), 3) if max(pixels[i:i+3]) <= 10)
+              white = sum(1 for i in range(0, len(pixels), 3) if min(pixels[i:i+3]) >= 245)
+              total = width * height
+              print("RGB channel means: " + ", ".join(f"{v:.1f}" for v in channels))
+              print(f"Near-black pixels (all RGB <= 10): {black}/{total} ({100*black/total:.1f}%)")
+              print(f"Near-white pixels (all RGB >= 245): {white}/{total} ({100*white/total:.1f}%)")
+          PY
+            echo '## QEMU screenshot diagnostics (boot did not pass)' >> "$GITHUB_STEP_SUMMARY"
+            echo '### Image statistics' >> "$GITHUB_STEP_SUMMARY"
+            cat "$stats" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '### OCR (Tesseract)' >> "$GITHUB_STEP_SUMMARY"
+            tesseract "$screen" stdout 2>"$RUNNER_TEMP/turbotux-tesseract.log" | tee "$ocr" || true
+            if [[ -s "$ocr" ]]; then
+              { echo '```text'; cat "$ocr"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo 'Tesseract returned no recognized text; see the screenshot artifact.' | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            cat "$RUNNER_TEMP/turbotux-tesseract.log" || true
+          else
+            echo 'No QMP screenshot was created; OCR and image statistics skipped.' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "QEMU debug log ($qemu_debug_log):"
+          cat "$qemu_debug_log" 2>/dev/null || true
+          echo "QEMU stderr and serial logs:"
+          cat "$qemu_log" "$log" 2>/dev/null || true
+          echo 'Timed out waiting for the TurboTux boot smoke check.' >&2
+          exit 1
+
+      - name: Create checksum
+        run: cd "$RUNNER_TEMP/turbotux-out" && sha256sum TurboTux-amd64.iso > SHA256SUMS
+
+      - name: Publish tested image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTux-amd64-boot-tested
+          path: |
+            ${{ runner.temp }}/turbotux-out/TurboTux-amd64.iso
+            ${{ runner.temp }}/turbotux-out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Collect failed boot diagnostics
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/turbotux-diagnostics"
+          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-qemu-debug.log" "$RUNNER_TEMP/turbotux-qmp-transcript.jsonl" "$RUNNER_TEMP/turbotux-eltorito.txt" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-screen-stats.txt" "$RUNNER_TEMP/turbotux-screen-ocr.txt" "$RUNNER_TEMP/turbotux-tesseract.log" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso" "$RUNNER_TEMP/turbotux-diagnostics/TurboTux-amd64-UNVERIFIED.iso" 2>/dev/null || true
+          printf '%s\n' 'UNVERIFIED diagnostics only: QEMU boot smoke did not pass. The ISO is included only to inspect/reproduce this failed test; it is not boot-verified. qemu-debug.log captures guest_errors and unimplemented operations; an empty serial log is not evidence of a successful boot.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
+
+      - name: Upload failed boot diagnostics (unverified)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTux-amd64-boot-diagnostics-UNVERIFIED
+          path: ${{ runner.temp }}/turbotux-diagnostics/
+          if-no-files-found: warn
+          retention-days: 3
