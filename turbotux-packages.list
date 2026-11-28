@@ -16,6 +16,7 @@ firmware-linux-free
 calamares
 calamares-settings-debian
 sudo
+ca-certificates
 x11-xserver-utils
 lxqt-policykit
 e2fsprogs
