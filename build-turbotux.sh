@@ -30,7 +30,7 @@ if [[ ! -r /etc/os-release ]] || ! grep -qx 'VERSION_CODENAME=trixie' /etc/os-re
   exit 1
 fi
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-health turbotux-boot-smoke turbotux-boot-smoke.service turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg turbotux-openbox-rc.xml turbotux-openbox-themerc README.md; do
+for file in turbotux-packages.list turbotux-wallpaper.svg turbotux-desktop.conf turbotux-info turbotux-health turbotux-boot-smoke turbotux-boot-smoke.service turbotux-info.desktop turbotux-welcome turbotux-welcome.desktop turbotux-logo.svg turbotux-openbox-rc.xml turbotux-openbox-themerc README.md turbotux-installer-setup/turbotux-installer-setup; do
   [[ -f "$root/$file" && -r "$root/$file" ]] || { echo "Falta el archivo del sistema: $file" >&2; exit 1; }
 done
 out="$root/build/amd64"
@@ -75,6 +75,8 @@ install -m 0644 "$root/turbotux-welcome.desktop" config/includes.chroot/usr/shar
 install -m 0644 "$root/turbotux-logo.svg" config/includes.chroot/usr/share/pixmaps/turbotux.svg
 install -m 0644 "$root/README.md" config/includes.chroot/usr/share/doc/turbotux/README.md
 
+# Stage Calamares launchers and helpers inside this live-build tree.
+bash "$root/turbotux-installer-setup/turbotux-installer-setup" "$out"
 printf '%s\n' 'Compilando TurboTux: la descarga y la construcción pueden tardar bastante.'
-bash "$root/turbotux-installer-setup" "$root"; lb build
+lb build
 printf '\nConstrucción finalizada. Busca la ISO en %s\n' "$out"
