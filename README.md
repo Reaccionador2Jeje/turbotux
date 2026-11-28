@@ -1,47 +1,46 @@
 # TurboTux 🏁
 
-Una distro de AtDev para dar otra vuelta a PCs antiguos, con una estética original de carreras. Este repositorio es un **prototipo en desarrollo**, no una versión lista para instalar.
+Una distro experimental de AtDev para dar otra vuelta a PCs antiguos, con una estética original de carreras. Este repositorio es un **prototipo en desarrollo**, no una versión lista para uso cotidiano.
 
-## Primera vuelta: live experimental de 64 bits
+> **Instalador experimental, aún NO verificado.** La rama `experimental/calamares-installer` integra Calamares, pero no se debe presentar ni usar como una distribución instalable confiable hasta verificar en máquinas virtuales desechables una instalación completa y el reinicio posterior, tanto en BIOS como UEFI. **No pruebes en hardware real ni en discos que contengan datos:** seleccionar un disco en Calamares puede reparticionarlo o borrar irreversiblemente sus datos. Haz pruebas solo en una VM aislada con un disco virtual nuevo, creado exclusivamente para ese ensayo. Necesita internet durante la instalación para obtener paquetes, incluido GRUB. El repositorio de paquetes del ISO no se asume presente.
 
-El script prepara una imagen Debian Live 13 (trixie), con LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil incluye un fondo SVG original, preferencias iniciales de PCManFM-Qt y el tema de ventanas Openbox “TurboTux”; falta probarlos dentro de una sesión arrancada. También incluye `turbotux-info` para consultar el kernel, procesador, arquitectura y memoria, y el menú local TurboTux Pit Stop, que incluye una revisión de memoria, discos, espacio de la sesión y estado de red sin modificar el sistema. La imagen es **live**, sin instalador: no se puede instalar en disco.
+## Estado actual de la rama experimental
 
-**Estado:** el perfil pasa comprobaciones estáticas y pruebas locales de sus herramientas. La ISO aún no se ha compilado ni arrancado; el workflow manual intenta construirla y verificar el arranque en una VM desechable. Rendimiento y compatibilidad con equipos antiguos siguen sin verificarse.
+El perfil amd64 añade Calamares y un lanzador gráfico de escritorio/menú. El script `turbotux-installer-setup` coloca el lanzador y sustituye el helper Debian `sources-media`: configura fuentes HTTPS oficiales de Debian Trixie y ejecuta `apt-get update` dentro del sistema destino. Esto evita dar por hecho que `file:/run/live/medium` contiene un índice APT o los paquetes GRUB. Los pasos de Debian `bootloader-config` instalan `grub-pc` o `grub-efi` desde APT según el firmware; requieren red y deben probarse en cada modo.
 
-### Compilar
+La integración es **experimental y pendiente de pruebas de instalación reales en VM**. Una comprobación de arranque de LightDM no demuestra que Calamares pueda particionar, configurar usuarios, obtener paquetes, instalar el cargador, limpiar la configuración live y reiniciar correctamente. No hay que considerar ningún artefacto ISO como verificado para instalación basándose solo en un smoke test. No se ha comprobado todavía la autenticación del lanzador/polkit, la limpieza de toda configuración live del destino ni el reinicio desde disco instalado.
 
-En una máquina o máquina virtual de compilación **Debian 13 amd64** con conexión a internet, espacio suficiente y privilegios de administrador:
+## Live amd64 y compilación
+
+La imagen Debian Live 13 (trixie) usa LXQt, Openbox, LightDM, NetworkManager y Firefox ESR. El perfil también incluye fondos y tema TurboTux, `turbotux-info` para consultar kernel/procesador/arquitectura/memoria y un menú local Pit Stop que revisa memoria, discos, espacio de sesión y red sin modificar el sistema.
+
+En una máquina o VM de compilación **Debian 13 amd64**, con conexión, espacio suficiente y privilegios de administrador:
 
 ```bash
 sudo apt update
 sudo apt install live-build debootstrap xorriso
 git clone https://github.com/Reaccionador2Jeje/turbotux.git
 cd turbotux
+git switch experimental/calamares-installer
 sudo bash build-turbotux.sh amd64
 ```
 
-El resultado debería quedar en `build/amd64/` si la compilación termina correctamente. El script no sobrescribe ese directorio: hay que moverlo o eliminarlo manualmente antes de volver a compilar. `live-build` usa privilegios elevados y puede montar sistemas de archivos; usa preferentemente una VM dedicada. Prueba la ISO en una VM antes de escribirla en un USB. No se ha validado la persistencia de datos.
+El resultado se guarda en `build/amd64/`. El script no sobrescribe ese directorio: muévelo o elimínalo manualmente antes de compilar otra vez. `live-build` requiere privilegios elevados y puede montar sistemas de archivos, por lo que se recomienda una VM dedicada. Prueba las imágenes solamente en VMs con discos virtuales desechables; no escribas la ISO en USB/disco real para ensayar el instalador.
 
-## ¿Y los 32 bits?
+El workflow manual `.github/workflows/turbotux-image.yml` compila en Debian 13 y comprueba el arranque de la sesión en QEMU. **Ese control de arranque es solo smoke test y no prueba una instalación.** Para validar Calamares se necesita instalar en un disco virtual nuevo protegido contra cualquier disco del host, apagar y volver a arrancar desde ese disco, recogiendo registros y resultados diferenciados para BIOS y UEFI. Hasta entonces, los fallos o bloqueos de instalación están pendientes.
 
-TurboTux de **64 bits seguirá basado en Debian**. Solo para la edición de 32 bits proponemos **antiX 26.1**, que ofrece imágenes de 32 bits y una edición Core mínima. Es una propuesta aún no implementada ni probada; hay que verificar compatibilidad, actualizaciones, licencias y construcción antes de distribuirla. Debian 13 no incluye kernel ni instalador oficiales para PCs exclusivamente i386: su soporte i386 está dirigido a equipos amd64. [Información oficial de Debian](https://www.debian.org/ports/i386/) · [Descargas oficiales de antiX](https://antixlinux.com/download/).
+## Arquitectura de 32 bits
 
-## Código del sistema
+La integración Calamares actual es **solo amd64**. La edición de 32 bits no cambia con este trabajo. Para i386 se ha propuesto antiX 26.1, pero sigue sin implementarse ni probarse; Debian 13 no incluye kernel ni instalador oficial para equipos exclusivamente i386. [Información oficial de Debian](https://www.debian.org/ports/i386/) · [Descargas oficiales de antiX](https://antixlinux.com/download/).
 
-- `turbotux-packages.list`: paquetes para el sistema Debian amd64.
-- `turbotux-wallpaper.svg`, `turbotux-logo.svg` y `turbotux-desktop.conf`: arte y preferencias iniciales de escritorio.
-- `turbotux-openbox-themerc` y `turbotux-openbox-rc.xml`: tema visual original y selección predeterminada para Openbox.
-- `turbotux-info`, `turbotux-health`, `turbotux-welcome` y sus lanzadores: diagnóstico local y menú Pit Stop. El servicio `turbotux-boot-smoke` verifica en una VM que los archivos principales estén incluidos y que LightDM se active; la señal no sustituye la revisión visual de la sesión. `turbotux-health` es de solo lectura, no guarda datos ni verifica conexión a Internet; en una sesión live, el espacio de `/` puede ser temporal.
-- `build-turbotux.sh`: integra esos archivos al construir la imagen live.
+## Archivos y controles
 
-La comprobación estática se ejecuta con `bash check-profile.sh`; las pruebas locales del diagnóstico se ejecutan con `python3 test-health.py`. Ninguna instala nada ni genera una ISO. El workflow manual `.github/workflows/turbotux-image.yml` construye la imagen en un contenedor Debian 13 desechable, la arranca con QEMU y solo publica el artefacto si la comprobación de arranque termina correctamente. Esta es una primera capa de personalización sobre Debian y componentes existentes, no un kernel o sistema escrito desde cero. Los cambios aún no se han probado dentro de un sistema arrancado.
+- `turbotux-packages.list`: paquetes Debian incluidos en la live amd64, entre ellos Calamares.
+- `turbotux-installer-setup`: integra el lanzador y el helper de fuentes de red en el sistema live.
+- `build-turbotux.sh`: construye la imagen Debian Live e integra los archivos del perfil.
+- `turbotux-wallpaper.svg`, `turbotux-logo.svg` y `turbotux-desktop.conf`: arte y preferencias del escritorio.
+- `turbotux-openbox-themerc` y `turbotux-openbox-rc.xml`: tema visual de Openbox.
+- `turbotux-info`, `turbotux-health`, `turbotux-welcome` y lanzadores: diagnóstico local. El servicio `turbotux-boot-smoke` solo comprueba archivos y que LightDM se active; no certifica instalación.
+- `bash check-profile.sh` comprueba estáticamente el perfil; `python3 test-health.py` ejecuta pruebas locales del diagnóstico. Ninguna prueba instala el sistema ni produce una ISO.
 
-## Siguientes pasos
-
-- Construir la primera ISO y pasar la verificación de arranque en QEMU.
-- Verificar visualmente la sesión LXQt, fondo y tema, porque el arranque automatizado no prueba su apariencia.
-- Medir memoria y rendimiento en hardware real; reducir paquetes según resultados.
-- Diseñar e integrar una instalación segura a disco y probarla en VM antes de publicar una versión instalable.
-- Evaluar antiX de 32 bits y probar esa edición por separado.
-
-La identidad gráfica será original; el proyecto no está asociado oficialmente a marcas de carreras o juguetes.
+La identidad gráfica es original; el proyecto no está asociado oficialmente a marcas de carreras o juguetes.
