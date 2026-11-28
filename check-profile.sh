@@ -18,7 +18,9 @@ grep -Fq 'turbotux-health' "$root/build-turbotux.sh" || fail 'integración del d
 grep -Fq 'turbotux-health' "$root/turbotux-welcome" || fail 'diagnóstico en Pit Stop'
 grep -Fq 'TURBOTUX_BOOT_SMOKE_OK' "$root/turbotux-boot-smoke" || fail 'marca de prueba de arranque'
 grep -Fq '/dev/ttyS0' "$root/turbotux-boot-smoke" || fail 'salida de prueba por consola serie'
-grep -Fq 'multi-user.target.wants/turbotux-boot-smoke.service' "$root/build-turbotux.sh" || fail 'servicio de prueba integrado'
+grep -Fq 'graphical.target.wants/turbotux-boot-smoke.service' "$root/build-turbotux.sh" || fail 'servicio de prueba integrado en graphical.target'
+grep -Fq 'WantedBy=graphical.target' "$root/turbotux-boot-smoke.service" || fail 'unidad de prueba vinculada a graphical.target'
+if grep -Fq 'multi-user.target.wants/turbotux-boot-smoke.service' "$root/build-turbotux.sh"; then fail 'servicio de prueba no debe bloquear multi-user.target'; fi
 grep -Fq 'turbotux-boot-smoke.service' "$root/build-turbotux.sh" || fail 'unidad de prueba instalada'
 grep -Fq 'console=ttyS0,115200n8' "$root/build-turbotux.sh" || fail 'consola serie para QEMU'
 if command -v python3 >/dev/null 2>&1; then
