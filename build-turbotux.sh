@@ -76,5 +76,5 @@ install -m 0644 "$root/turbotux-logo.svg" config/includes.chroot/usr/share/pixma
 install -m 0644 "$root/README.md" config/includes.chroot/usr/share/doc/turbotux/README.md
 
 printf '%s\n' 'Compilando TurboTux: la descarga y la construcción pueden tardar bastante.'
-lb build
+bash "$root/turbotux-installer-setup" "$root"; lb build
 printf '\nConstrucción finalizada. Busca la ISO en %s\n' "$out"
