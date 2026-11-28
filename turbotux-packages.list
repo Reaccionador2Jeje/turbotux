@@ -12,3 +12,11 @@ network-manager-gnome
 firefox-esr
 lxterminal
 firmware-linux-free
+# Instalador experimental; no usar en discos reales sin pruebas en VM
+calamares
+calamares-settings-debian
+sudo
+x11-xserver-utils
+policykit-1-gnome
+e2fsprogs
+dosfstools
