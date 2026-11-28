@@ -2,8 +2,8 @@
 # Stage the experimental Calamares UI and Debian-network package source helper.
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo 'Run as root during image assembly.' >&2; exit 1; }
-root=${1:?usage: turbotux-installer-setup REPOSITORY_ROOT}
-include="$root/config/includes.chroot"
+out=${1:?usage: turbotux-installer-setup LIVE_BUILD_OUTPUT}
+include="$out/config/includes.chroot"
 mkdir -p "$include/usr/share/applications" "$include/etc/skel/Desktop" "$include/usr/share/calamares/helpers" "$include/usr/share/doc/turbotux"
 cat > "$include/usr/share/applications/turbotux-installer.desktop" <<'EOF'
 [Desktop Entry]
@@ -18,12 +18,23 @@ EOF
 install -m 0644 "$include/usr/share/applications/turbotux-installer.desktop" "$include/etc/skel/Desktop/Install-TurboTux.desktop"
 cat > "$include/usr/share/calamares/helpers/calamares-sources-media" <<'EOF'
 #!/bin/sh
-# Don't assume live-build provides a local APT repo on its ISO.
+# Use Debian's signed network repositories; this ISO has no guaranteed APT pool.
 set -eu
-CHROOT=$(mount | awk '/proc/ && /calamares/ {sub("/proc.*", ""); print $3; exit}')
-[ -n "$CHROOT" ] || { echo 'Calamares target chroot not found' >&2; exit 1; }
+
+# Calamares mounts /proc in the target root. Resolve that mount instead of
+# assuming an arbitrary mount-list column or a fixed temporary directory.
+CHROOT=$(awk '$3 == "proc" && $2 ~ /calamares/ && $2 ~ /\/proc$/ { sub(/\/proc$/, "", $2); print $2; exit }' /proc/mounts)
+[ -n "$CHROOT" ] && [ -d "$CHROOT/etc/apt" ] || {
+    echo 'Calamares target chroot not found via its proc mount' >&2
+    exit 1
+}
+
 mkdir -p "$CHROOT/etc/apt/sources.list.d"
-rm -f "$CHROOT/etc/apt/sources.list.d/base.list" "$CHROOT/etc/apt/sources.list.d/debian-live-media.list" "$CHROOT/etc/apt/sources.list"
+# Remove inherited live-media and build-time source definitions before using
+# the signed Debian archive. The final Calamares phase writes persistent sources.
+rm -f "$CHROOT/etc/apt/sources.list"
+find "$CHROOT/etc/apt/sources.list.d" -maxdepth 1 -type f \
+    \( -name '*.list' -o -name '*.sources' \) -delete
 cat > "$CHROOT/etc/apt/sources.list" <<'APT'
 deb https://deb.debian.org/debian trixie main contrib non-free non-free-firmware
 deb https://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
@@ -33,7 +44,7 @@ chroot "$CHROOT" apt-get update
 EOF
 cat > "$include/usr/share/calamares/helpers/calamares-sources-media-unmount" <<'EOF'
 #!/bin/sh
-# No live-media bind mount is used by TurboTux.
+# The TurboTux source helper does not bind-mount live media.
 exit 0
 EOF
 chmod 0755 "$include/usr/share/calamares/helpers/calamares-sources-media" "$include/usr/share/calamares/helpers/calamares-sources-media-unmount"
