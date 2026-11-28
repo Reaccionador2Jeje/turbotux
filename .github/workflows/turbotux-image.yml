@@ -52,6 +52,7 @@ jobs:
           iso="$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso"
           log="$RUNNER_TEMP/turbotux-qemu-serial.log"
           qemu_log="$RUNNER_TEMP/turbotux-qemu.log"
+          qemu_debug_log="$RUNNER_TEMP/turbotux-qemu-debug.log"
           monitor="$RUNNER_TEMP/turbotux-qemu-monitor.sock"
           screen="$RUNNER_TEMP/turbotux-screen.ppm"
           qemu-system-x86_64 \
@@ -59,6 +60,7 @@ jobs:
             -m 2048 -smp 2 \
             -display none -serial "file:$log" \
             -monitor "unix:$monitor,server,nowait" \
+            -d guest_errors,unimp -D "$qemu_debug_log" \
             -no-reboot -boot order=d -cdrom "$iso" \
             >"$qemu_log" 2>&1 &
           qemu_pid=$!
@@ -74,6 +76,9 @@ jobs:
               exit 1
             fi
             if ! kill -0 "$qemu_pid" 2>/dev/null; then
+              echo "QEMU debug log ($qemu_debug_log):"
+              cat "$qemu_debug_log" 2>/dev/null || true
+              echo "QEMU stderr and serial logs:"
               cat "$qemu_log" "$log" 2>/dev/null || true
               echo 'QEMU exited before the boot smoke check.' >&2
               exit 1
@@ -95,6 +100,9 @@ jobs:
           finally:
               s.close()
           PY
+          echo "QEMU debug log ($qemu_debug_log):"
+          cat "$qemu_debug_log" 2>/dev/null || true
+          echo "QEMU stderr and serial logs:"
           cat "$qemu_log" "$log" 2>/dev/null || true
           echo 'Timed out waiting for the TurboTux boot smoke check.' >&2
           exit 1
@@ -116,8 +124,8 @@ jobs:
         if: failure()
         run: |
           mkdir -p "$RUNNER_TEMP/turbotux-diagnostics"
-          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
-          printf '%s\n' 'Diagnostic-only files: boot smoke test did not pass. ISO is not included.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
+          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-qemu-debug.log" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
+          printf '%s\n' 'UNVERIFIED diagnostics only: QEMU boot smoke did not pass. No ISO is included. qemu-debug.log captures guest_errors and unimplemented operations; an empty serial log is not evidence of a successful boot.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
 
       - name: Upload failed boot diagnostics (unverified)
         if: failure()
