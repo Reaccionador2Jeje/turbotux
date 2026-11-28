@@ -66,6 +66,38 @@ jobs:
           qemu_pid=$!
           cleanup() { kill "$qemu_pid" 2>/dev/null || true; wait "$qemu_pid" 2>/dev/null || true; }
           trap cleanup EXIT
+          # The previous QMP screenshot showed Debian's live boot menu waiting for ENTER.
+          # Select its default entry through QMP so the headless smoke run can continue.
+          sleep 5
+          python3 - "$monitor" > "$RUNNER_TEMP/turbotux-qmp-keypress.log" 2>&1 <<'PY'
+          import json, socket, sys, time
+          sock_path = sys.argv[1]
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          for attempt in range(20):
+              try:
+                  s.connect(sock_path)
+                  break
+              except OSError:
+                  if attempt == 19: raise
+                  time.sleep(1)
+          stream = s.makefile("rwb", buffering=0)
+          greeting = json.loads(stream.readline())
+          print("QMP keypress client greeting:", json.dumps(greeting, sort_keys=True))
+          def command(name, ident, args=None):
+              request = {"execute": name, "id": ident}
+              if args is not None: request["arguments"] = args
+              stream.write((json.dumps(request) + "\r\n").encode())
+              while True:
+                  response = json.loads(stream.readline())
+                  if response.get("id") == ident:
+                      if "error" in response: raise RuntimeError(response["error"])
+                      return response
+          command("qmp_capabilities", "caps")
+          result = command("send-key", "enter", {"keys": [{"type": "qcode", "data": "ret"}], "hold-time": 100})
+          print("Sent ENTER to select the default Debian live boot-menu entry:", json.dumps(result, sort_keys=True))
+          stream.close()
+          s.close()
+          PY
           for _ in $(seq 1 180); do
             if grep -q 'TURBOTUX_BOOT_SMOKE_OK: files and LightDM active' "$log" 2>/dev/null; then
               echo 'QEMU boot check passed: TurboTux reached LightDM and the system files were present.'
@@ -225,7 +257,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p "$RUNNER_TEMP/turbotux-diagnostics"
-          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-qemu-debug.log" "$RUNNER_TEMP/turbotux-qmp-transcript.jsonl" "$RUNNER_TEMP/turbotux-eltorito.txt" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-screen-stats.txt" "$RUNNER_TEMP/turbotux-screen-ocr.txt" "$RUNNER_TEMP/turbotux-tesseract.log" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-qemu-debug.log" "$RUNNER_TEMP/turbotux-qmp-keypress.log" "$RUNNER_TEMP/turbotux-qmp-transcript.jsonl" "$RUNNER_TEMP/turbotux-eltorito.txt" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-screen-stats.txt" "$RUNNER_TEMP/turbotux-screen-ocr.txt" "$RUNNER_TEMP/turbotux-tesseract.log" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
           cp "$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso" "$RUNNER_TEMP/turbotux-diagnostics/TurboTux-amd64-UNVERIFIED.iso" 2>/dev/null || true
           printf '%s\n' 'UNVERIFIED diagnostics only: QEMU boot smoke did not pass. The ISO is included only to inspect/reproduce this failed test; it is not boot-verified. qemu-debug.log captures guest_errors and unimplemented operations; an empty serial log is not evidence of a successful boot.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
 
