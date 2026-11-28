@@ -80,7 +80,6 @@ jobs:
             fi
             sleep 2
           done
-          # Keep the last graphical state and QEMU output to diagnose hangs.
           python3 - "$monitor" "$screen" <<'PY'
           import socket, sys, time
           s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -117,9 +116,8 @@ jobs:
         if: failure()
         run: |
           mkdir -p "$RUNNER_TEMP/turbotux-diagnostics"
-          cp "$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
           cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
-          printf '%s\n' 'Diagnostic-only ISO: boot smoke test did not pass. Do not treat as a tested release.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
+          printf '%s\n' 'Diagnostic-only files: boot smoke test did not pass. ISO is not included.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
 
       - name: Upload failed boot diagnostics (unverified)
         if: failure()
