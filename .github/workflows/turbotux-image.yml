@@ -51,12 +51,16 @@ jobs:
           set -euo pipefail
           iso="$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso"
           log="$RUNNER_TEMP/turbotux-qemu-serial.log"
+          qemu_log="$RUNNER_TEMP/turbotux-qemu.log"
+          monitor="$RUNNER_TEMP/turbotux-qemu-monitor.sock"
+          screen="$RUNNER_TEMP/turbotux-screen.ppm"
           qemu-system-x86_64 \
             -machine accel=tcg \
             -m 2048 -smp 2 \
-            -display none -serial "file:$log" -monitor none \
+            -display none -serial "file:$log" \
+            -monitor "unix:$monitor,server,nowait" \
             -no-reboot -boot order=d -cdrom "$iso" \
-            >"$RUNNER_TEMP/turbotux-qemu.log" 2>&1 &
+            >"$qemu_log" 2>&1 &
           qemu_pid=$!
           cleanup() { kill "$qemu_pid" 2>/dev/null || true; wait "$qemu_pid" 2>/dev/null || true; }
           trap cleanup EXIT
@@ -70,13 +74,29 @@ jobs:
               exit 1
             fi
             if ! kill -0 "$qemu_pid" 2>/dev/null; then
-              cat "$RUNNER_TEMP/turbotux-qemu.log" "$log" 2>/dev/null || true
+              cat "$qemu_log" "$log" 2>/dev/null || true
               echo 'QEMU exited before the boot smoke check.' >&2
               exit 1
             fi
             sleep 2
           done
-          cat "$RUNNER_TEMP/turbotux-qemu.log" "$log" 2>/dev/null || true
+          # Keep the last graphical state and QEMU output to diagnose hangs.
+          python3 - "$monitor" "$screen" <<'PY'
+          import socket, sys, time
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          try:
+              s.connect(sys.argv[1])
+              s.settimeout(2)
+              try: s.recv(4096)
+              except TimeoutError: pass
+              s.sendall(("screendump " + sys.argv[2] + "\n").encode())
+              time.sleep(2)
+              try: print(s.recv(4096).decode(errors="replace"))
+              except TimeoutError: pass
+          finally:
+              s.close()
+          PY
+          cat "$qemu_log" "$log" 2>/dev/null || true
           echo 'Timed out waiting for the TurboTux boot smoke check.' >&2
           exit 1
 
@@ -92,3 +112,20 @@ jobs:
             ${{ runner.temp }}/turbotux-out/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+
+      - name: Collect failed boot diagnostics
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/turbotux-diagnostics"
+          cp "$RUNNER_TEMP/turbotux-out/TurboTux-amd64.iso" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/turbotux-qemu.log" "$RUNNER_TEMP/turbotux-qemu-serial.log" "$RUNNER_TEMP/turbotux-screen.ppm" "$RUNNER_TEMP/turbotux-diagnostics/" 2>/dev/null || true
+          printf '%s\n' 'Diagnostic-only ISO: boot smoke test did not pass. Do not treat as a tested release.' > "$RUNNER_TEMP/turbotux-diagnostics/README-UNVERIFIED.txt"
+
+      - name: Upload failed boot diagnostics (unverified)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTux-amd64-boot-diagnostics-UNVERIFIED
+          path: ${{ runner.temp }}/turbotux-diagnostics/
+          if-no-files-found: warn
+          retention-days: 3
