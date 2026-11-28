@@ -17,6 +17,6 @@ calamares
 calamares-settings-debian
 sudo
 x11-xserver-utils
-policykit-1-gnome
+lxqt-policykit
 e2fsprogs
 dosfstools
