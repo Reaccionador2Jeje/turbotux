@@ -52,7 +52,7 @@ mkdir -p config/package-lists \
   config/includes.chroot/usr/share/backgrounds/turbotux \
   config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt \
   config/includes.chroot/etc/skel/.config/openbox \
-  config/includes.chroot/etc/systemd/system/multi-user.target.wants \
+  config/includes.chroot/etc/systemd/system/graphical.target.wants \
   config/includes.chroot/etc/systemd/system \
   config/includes.chroot/usr/share/themes/TurboTux/openbox-3 \
   config/includes.chroot/usr/local/bin \
@@ -68,7 +68,7 @@ install -m 0755 "$root/turbotux-info" config/includes.chroot/usr/local/bin/turbo
 install -m 0755 "$root/turbotux-health" config/includes.chroot/usr/local/bin/turbotux-health
 install -m 0755 "$root/turbotux-boot-smoke" config/includes.chroot/usr/local/bin/turbotux-boot-smoke
 install -m 0644 "$root/turbotux-boot-smoke.service" config/includes.chroot/etc/systemd/system/turbotux-boot-smoke.service
-ln -s /etc/systemd/system/turbotux-boot-smoke.service config/includes.chroot/etc/systemd/system/multi-user.target.wants/turbotux-boot-smoke.service
+ln -s /etc/systemd/system/turbotux-boot-smoke.service config/includes.chroot/etc/systemd/system/graphical.target.wants/turbotux-boot-smoke.service
 install -m 0755 "$root/turbotux-welcome" config/includes.chroot/usr/local/bin/turbotux-welcome
 install -m 0644 "$root/turbotux-info.desktop" config/includes.chroot/usr/share/applications/turbotux-info.desktop
 install -m 0644 "$root/turbotux-welcome.desktop" config/includes.chroot/usr/share/applications/turbotux-welcome.desktop
