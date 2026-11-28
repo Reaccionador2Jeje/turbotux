@@ -10,12 +10,12 @@ cat > "$include/usr/share/applications/turbotux-installer.desktop" <<'EOF'
 Type=Application
 Name=Install TurboTux (experimental)
 Comment=Install TurboTux to a selected disk; may erase data
-Exec=pkexec /usr/bin/calamares
+Exec=/usr/bin/calamares-install-debian
 Icon=system-software-install
 Terminal=false
 Categories=System;
 EOF
-install -m 0644 "$include/usr/share/applications/turbotux-installer.desktop" "$include/etc/skel/Desktop/Install-TurboTux.desktop"
+install -m 0755 "$include/usr/share/applications/turbotux-installer.desktop" "$include/etc/skel/Desktop/Install-TurboTux.desktop"
 cat > "$include/usr/share/calamares/helpers/calamares-sources-media" <<'EOF'
 #!/bin/sh
 # Use Debian's signed network repositories; this ISO has no guaranteed APT pool.
